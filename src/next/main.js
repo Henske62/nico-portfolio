@@ -34,29 +34,21 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-/** Placeholder: countries of Europe and the Middle East. Visited ones are in BEEN until the real list exists. */
-const COUNTRIES = [
-  'Deutschland', 'Niederlande', 'Belgien', 'Luxemburg', 'Frankreich', 'Spanien', 'Portugal', 'Andorra', 'Monaco',
-  'Italien', 'San Marino', 'Vatikanstadt', 'Malta', 'Schweiz', 'Liechtenstein', 'Österreich', 'Tschechien', 'Polen',
-  'Slowakei', 'Ungarn', 'Slowenien', 'Kroatien', 'Bosnien und Herzegowina', 'Serbien', 'Montenegro', 'Kosovo',
-  'Albanien', 'Nordmazedonien', 'Griechenland', 'Bulgarien', 'Rumänien', 'Moldau', 'Ukraine', 'Belarus', 'Litauen',
-  'Lettland', 'Estland', 'Finnland', 'Schweden', 'Norwegen', 'Dänemark', 'Island', 'Irland', 'Vereinigtes Königreich',
-  'Zypern', 'Türkei', 'Georgien', 'Armenien', 'Aserbaidschan', 'Israel', 'Jordanien', 'Libanon', 'Ägypten', 'Russland',
-];
-const BEEN = new Set(['Deutschland', 'Niederlande', 'Belgien', 'Frankreich', 'Spanien', 'Italien', 'Österreich', 'Griechenland', 'Island', 'Israel', 'Dänemark', 'Schweiz']);
-
 function renderProjects() {
   const list = $('[data-projects]');
   const items = PROJECTS.filter((p) => p.slug !== 'padeldesk' && p.slug !== 'colletro');
   list.innerHTML = items
     .map(
       (p, i) => `
-    <li class="ix" data-in>
-      <a href="/projects/${esc(p.slug)}.html" data-img="${esc(p.image)}">
-        <span class="ix__no">${String(i + 1).padStart(2, '0')}</span>
-        <span class="ix__name">${esc(p.title)}</span>
-        <span class="ix__meta">${esc(p.tag)} · ${esc(p.year)}</span>
-        <img class="ix__img" src="${esc(p.image)}" alt="" loading="lazy" />
+    <li class="project">
+      <a href="/projects/${esc(p.slug)}.html">
+        <span class="project__media"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="${i < 2 ? 'eager' : 'lazy'}" /></span>
+        <span class="project__meta">
+          <span class="project__no">${String(i + 1).padStart(2, '0')}</span>
+          <span class="project__title">${esc(p.title)}</span>
+          <span class="project__tag">${esc(p.tag)} · ${esc(p.year)}</span>
+          <span class="project__sum">${esc(p.summary || '')}</span>
+        </span>
       </a>
     </li>`,
     )
@@ -67,47 +59,14 @@ function renderTrips() {
   $('[data-trips]').innerHTML = TRIPS.map(
     (t) => `
     <li class="trip" data-in>
+      <span class="timeline__when">${esc(t.when)}</span>
       <svg class="trip__shape" viewBox="0 0 100 100" aria-hidden="true"><path d="${outlines[t.cc] || ''}" /></svg>
-      <p class="tag">${esc(t.when)}</p>
-      <h2>${esc(t.place)}</h2>
-      <p>${esc(t.text)}</p>
+      <div class="trip__body">
+        <h2 class="timeline__role">${esc(t.place)}</h2>
+        <p class="text">${esc(t.text)}</p>
+      </div>
     </li>`,
   ).join('');
-  $('[data-cloud]').innerHTML = COUNTRIES.map((c) => `<span class="${BEEN.has(c) ? 'is-been' : ''}">${esc(c)}</span>`).join(' ');
-}
-
-/** Projects index: the image of the hovered name follows the pointer, a little behind */
-function initPeek() {
-  const peek = $('[data-peek]');
-  if (!peek || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  const img = $('img', peek);
-  const pos = { x: 0, y: 0, tx: 0, ty: 0 };
-  let raf = 0;
-  const move = () => {
-    raf = 0;
-    const k = reduce.matches ? 1 : 0.14;
-    pos.x += (pos.tx - pos.x) * k;
-    pos.y += (pos.ty - pos.y) * k;
-    peek.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
-    if (Math.abs(pos.tx - pos.x) > 0.5 || Math.abs(pos.ty - pos.y) > 0.5) raf = requestAnimationFrame(move);
-  };
-  const list = $('[data-projects]');
-  list.addEventListener('pointermove', (e) => {
-    const w = peek.offsetWidth;
-    const h = peek.offsetHeight;
-    // Keep it inside the viewport: right of the pointer, flipped to the left near the right edge
-    pos.tx = e.clientX + 32 + w > window.innerWidth ? e.clientX - 32 - w : e.clientX + 32;
-    pos.ty = Math.min(window.innerHeight - h - 16, Math.max(16, e.clientY - h / 2));
-    if (!peek.classList.contains('is-on')) { pos.x = pos.tx; pos.y = pos.ty; }
-    if (!raf) raf = requestAnimationFrame(move);
-  });
-  list.addEventListener('pointerover', (e) => {
-    const a = e.target.closest('[data-img]');
-    if (!a) return;
-    if (img.getAttribute('src') !== a.dataset.img) img.src = a.dataset.img;
-    peek.classList.add('is-on');
-  });
-  list.addEventListener('pointerleave', () => peek.classList.remove('is-on'));
 }
 
 function renderTicks(go) {
@@ -125,7 +84,6 @@ function main() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   renderProjects();
   renderTrips();
-  initPeek();
 
   const root = document.documentElement;
   const header = $('[data-wl]');
@@ -196,6 +154,20 @@ function main() {
       gsap.fromTo(el, { clipPath: 'inset(14% 0% 14% 0%)', scale: 1.05 }, {
         clipPath: 'inset(0% 0% 0% 0%)', scale: 1, ease: 'none',
         scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 45%', scrub: true },
+      });
+    });
+    // Projects: image wipes up from the bottom, then drifts while scrolling; meta slides in from the left
+    $$('.project', panel).forEach((row) => {
+      const media = $('.project__media', row);
+      const img = $('img', row);
+      const meta = $('.project__meta', row);
+      const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 88%', once: true } });
+      tl.fromTo(media, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.out' })
+        .fromTo(img, { scale: 1.25 }, { scale: 1, duration: 1.4, ease: 'expo.out' }, 0)
+        .fromTo(meta.children, { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, stagger: 0.05, ease: 'power3.out' }, 0.2);
+      gsap.fromTo(img, { yPercent: -6 }, {
+        yPercent: 6, ease: 'none',
+        scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true },
       });
     });
     $$('.trip__shape path', panel).forEach((p) => {
