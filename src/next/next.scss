@@ -439,3 +439,9 @@ html.menu-open { overflow: hidden; }
 .poem .poem__meta { color: var(--muted); }
 .timeline__when, .project__tag { font-size: var(--fs-s); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .intro__count { letter-spacing: 0.02em; }
+
+/* ---------- Portrait: square halftone in the header ink (portrait.js) ---------- */
+.wl__face { position: absolute; z-index: 0; top: var(--pad); right: var(--pad); bottom: var(--strip-h, 110px); width: min(52%, 720px); display: flex; justify-content: flex-end; align-items: flex-end; pointer-events: none; color: var(--h-ink); transition: color 0.5s ease; }
+.wl__face canvas { display: block; }
+.wl__top, .wl__strip { position: relative; z-index: 1; }
+@media (max-width: 760px) { .wl__face { width: 78%; } }

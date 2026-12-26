@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import { PROJECTS } from '../js/utils.js';
 import outlines from './country-outlines.json';
 import { initName, makeRoller } from './motion.js';
+import { initPortrait } from './portrait.js';
 import './next.scss';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -108,6 +109,7 @@ function main() {
   // The hero is sticky with a negative top: it scrolls away until only the slider strip is left (docked)
   let dockAt = 0;
   const nameFx = initName(name, { reduce: reduce.matches });
+  const face = initPortrait($('[data-portrait]'), { src: '/images/nico-dots.webp', reduce: reduce.matches });
   const rollTitle = makeRoller(title, { reduce: reduce.matches });
   const rollLine = makeRoller(line, { reduce: reduce.matches });
   const rollCount = makeRoller(count, { reduce: reduce.matches });
@@ -117,6 +119,7 @@ function main() {
     const stripH = strip.offsetHeight;
     root.style.setProperty('--strip-h', `${stripH}px`);
     dockAt = header.offsetHeight - stripH;
+    face.resize();
   };
   layout();
   window.addEventListener('resize', layout);
@@ -135,6 +138,7 @@ function main() {
     rollMini(s.title);
     rollCount(`${String(i + 1).padStart(2, '0')} / 07`);
     root.dataset.station = s.id;
+    face.recolor();
     $$('[data-tick]').forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     $$('[data-menu-go]').forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     range.setAttribute('aria-valuetext', s.title);
@@ -189,6 +193,7 @@ function main() {
     range.value = v;
     root.style.setProperty('--v', v);
     nameFx.setV(v);
+    face.setV(v);
   }
   // Released or clicked: the handle glides to the station and settles with a small overshoot
   function glide(i, instant) {
