@@ -432,3 +432,10 @@ html.menu-open { overflow: hidden; }
 .progress span { background: var(--accent); }
 .timeline__item.is-now::before, .trip:first-child::before { background: var(--accent); border-color: var(--accent); }
 .project a:hover .project__title { color: var(--accent); }
+
+/* ---------- Small headlines: normal case and tracking, ink instead of blue ---------- */
+.block__h, .side__from, .poem h2 { font-size: var(--fs-s); font-weight: 650; letter-spacing: -0.005em; text-transform: none; color: var(--ink); }
+.side__from strong { color: var(--ink); }
+.poem .poem__meta { color: var(--muted); }
+.timeline__when, .project__tag { font-size: var(--fs-s); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.intro__count { letter-spacing: 0.02em; }
