@@ -36,6 +36,31 @@ export function initName(el, { reduce }) {
       return { x: r.left - er.left + r.width / 2, y: r.top - er.top + r.height / 2 };
     });
     letters.forEach((l, k) => { l.style.fontWeight = String(Math.round(cur[k])); });
+    measure();
+  }
+
+  // Cap height, its offset in the line and the stem width at both ends of the weight range:
+  // the burger draws its bars from these so they look like strokes of the name.
+  function measure() {
+    const cs = getComputedStyle(el);
+    const size = parseFloat(cs.fontSize);
+    const ctx = document.createElement('canvas').getContext('2d');
+    const stem = (w) => {
+      ctx.font = `${w} ${size}px ${cs.fontFamily}`;
+      const m = ctx.measureText('I');
+      return m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    };
+    ctx.font = `${W_WORK} ${size}px ${cs.fontFamily}`;
+    const h = ctx.measureText('H');
+    const cap = h.actualBoundingBoxAscent;
+    const lh = parseFloat(cs.lineHeight) || size * 1.2;
+    const half = (lh - (h.fontBoundingBoxAscent + h.fontBoundingBoxDescent)) / 2;
+    const top = el.getBoundingClientRect().top + window.scrollY + half + h.fontBoundingBoxAscent - cap;
+    const r = document.documentElement.style;
+    r.setProperty('--cap', `${cap}px`);
+    r.setProperty('--cap-top', `${top}px`);
+    r.setProperty('--stem-work', `${stem(W_WORK)}px`);
+    r.setProperty('--stem-life', `${stem(W_LIFE)}px`);
   }
 
   function targets() {
@@ -77,6 +102,7 @@ export function initName(el, { reduce }) {
     /** v: slider position 0 (Work) … 6 (Life) */
     setV(v) {
       base = W_WORK + (W_LIFE - W_WORK) * (Number(v) / 6);
+      document.documentElement.style.setProperty('--nw', String(1 - Number(v) / 6));
       if (!pointer) cur.fill(base);
       if (!fitRaf) fitRaf = requestAnimationFrame(() => { fitRaf = 0; fit(); });
       wake();

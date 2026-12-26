@@ -126,12 +126,6 @@ function main() {
     const stripH = strip.offsetHeight;
     root.style.setProperty('--strip-h', `${stripH}px`);
     dockAt = header.offsetHeight - stripH;
-    // the burger is as tall as the name (and never wider than the space next to it)
-    const nh = name.offsetHeight;
-    const room = root.clientWidth - name.offsetLeft - name.offsetWidth - parseFloat(getComputedStyle(name.parentElement).paddingLeft) - 8;
-    root.style.setProperty('--burger-h', `${nh}px`);
-    root.style.setProperty('--burger-w', `${Math.max(34, Math.min(nh, room))}px`);
-    root.style.setProperty('--burger-top', `${name.offsetTop}px`);
     mosaic.layout();
   };
   layout();
