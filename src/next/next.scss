@@ -564,3 +564,9 @@ html.has-cur, html.has-cur a, html.has-cur button, html.has-cur input, html.has-
 }
 #station-gedichte .poem p { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.6; }
 #station-gedichte .poem .poem__meta { font-size: var(--fs-s); }
+
+/* ---------- Header background: slow pixel mosaic in the station colour (mosaic.js) ---------- */
+.wl, .intro { overflow: hidden; }
+.mosaic { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; image-rendering: pixelated; }
+.wl > :not(.mosaic), .intro > :not(.mosaic):not(.intro__down) { position: relative; z-index: 1; }
+.intro__down { z-index: 1; }
