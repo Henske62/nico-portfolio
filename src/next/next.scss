@@ -584,3 +584,8 @@ main { overflow-x: clip; }
 @media (max-width: 760px) {
   .wl.is-docked ~ .burger { top: 14px; width: 24px; height: 20px; }
 }
+
+/* ---------- Menu: only the station titles, set bottom left ---------- */
+.menu { justify-content: flex-end; }
+.menu__list button { display: block; width: auto; padding: 2px 0; }
+.menu__t { font-size: clamp(32px, 5.6vw, 88px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; }

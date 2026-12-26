@@ -251,7 +251,7 @@ function main() {
   const menu = $('[data-menu]');
   const menuList = $('[data-menu-list]');
   menuList.innerHTML = STATIONS.map(
-    (s, i) => `<li><button type="button" data-menu-go="${i}"><span class="menu__no">${String(i + 1).padStart(2, '0')}</span><span class="menu__t">${esc(s.title)}</span><span class="menu__l">${esc(s.line)}</span></button></li>`,
+    (s, i) => `<li><button type="button" data-menu-go="${i}"><span class="menu__t">${esc(s.title)}</span></button></li>`,
   ).join('');
   const setMenu = (open) => {
     menu.hidden = !open;
