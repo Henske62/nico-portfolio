@@ -193,7 +193,7 @@ export class HeroCarousel {
     if (this._fontReady) return;
     try {
       if (document.fonts?.load) {
-        await document.fonts.load('600 48px "Barlow Condensed"');
+        await document.fonts.load('600 48px "Overused Grotesk"');
         await document.fonts.ready;
       }
     } catch {
@@ -258,7 +258,7 @@ export class HeroCarousel {
     if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '0.06em';
 
     const setFont = (s) => {
-      ctx.font = `600 ${s}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+      ctx.font = `600 ${s}px "Overused Grotesk", "Helvetica Neue", Arial, sans-serif`;
     };
     setFont(size);
     while (size > minSize && ctx.measureText(label).width > maxW) {

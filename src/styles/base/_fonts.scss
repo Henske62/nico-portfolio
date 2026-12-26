@@ -1,1 +1,9 @@
-/* Local font files optional — Barlow Condensed loaded via Google Fonts */
+/* Overused Grotesk by RandomMaerks — SIL Open Font License 1.1 (see /fonts/OverusedGrotesk-OFL.txt) */
+@font-face {
+  font-family: 'Overused Grotesk';
+  src: url('/fonts/OverusedGrotesk-VF.woff2') format('woff2-variations'),
+    url('/fonts/OverusedGrotesk-VF.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
