@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { PROJECTS } from '../js/utils.js';
 import outlines from './country-outlines.json';
+import { initFx } from './fx.js';
 import './next.scss';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -113,12 +114,15 @@ function main() {
   const scrollTo = (y) => (lenis ? lenis.scrollTo(y, { immediate: true }) : window.scrollTo(0, y));
 
   // The hero is sticky with a negative top: it scrolls away until only the slider strip is left (docked)
+  const fx = initFx({ reduce: reduce.matches });
+  const intro = $('.intro');
   let dockAt = 0;
   const layout = () => {
     fitName(name);
     const stripH = strip.offsetHeight;
     root.style.setProperty('--strip-h', `${stripH}px`);
     dockAt = header.offsetHeight - stripH;
+    fx.resize(header.offsetHeight + intro.offsetHeight);
   };
   layout();
   window.addEventListener('resize', layout);
@@ -187,6 +191,7 @@ function main() {
     i = Math.max(0, Math.min(6, i));
     range.value = i;
     root.style.setProperty('--v', i);
+    fx.setV(i);
     if (i === current) return;
     const prev = panels[current];
     current = i;
@@ -208,6 +213,7 @@ function main() {
   range.addEventListener('input', () => {
     const v = Number(range.value);
     root.style.setProperty('--v', v);
+    fx.setV(v);
     const i = Math.round(v);
     if (i !== current) show(i);
   });
