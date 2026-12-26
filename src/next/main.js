@@ -79,6 +79,14 @@ function renderTicks(go) {
   });
 }
 
+function fitName(el) {
+  // Giant name: exactly 85 % of the viewport width, whatever the font metrics
+  const target = document.documentElement.clientWidth * 0.85;
+  el.style.fontSize = '100px';
+  const w = el.scrollWidth;
+  if (w) el.style.fontSize = `${(100 * target) / w}px`;
+}
+
 function main() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   renderProjects();
@@ -86,11 +94,13 @@ function main() {
 
   const root = document.documentElement;
   const header = $('[data-wl]');
+  const strip = $('.wl__strip');
   const range = $('[data-wl-range]');
   const title = $('[data-wl-title]');
   const line = $('[data-wl-line]');
   const mini = $('[data-wl-mini]');
   const count = $('[data-wl-count]');
+  const name = $('[data-fit]');
   const panels = STATIONS.map((s) => $(`[data-station-panel="${s.id}"]`));
 
   const lenis = reduce.matches ? null : new Lenis({ lerp: 0.12 });
@@ -99,6 +109,23 @@ function main() {
     gsap.ticker.add((t) => lenis.raf(t * 1000));
     gsap.ticker.lagSmoothing(0);
   }
+  const scrollY = () => (lenis ? lenis.scroll : window.scrollY);
+  const scrollTo = (y) => (lenis ? lenis.scrollTo(y, { immediate: true }) : window.scrollTo(0, y));
+
+  // The hero is sticky with a negative top: it scrolls away until only the slider strip is left (docked)
+  let dockAt = 0;
+  const layout = () => {
+    fitName(name);
+    const stripH = strip.offsetHeight;
+    root.style.setProperty('--strip-h', `${stripH}px`);
+    dockAt = header.offsetHeight - stripH;
+  };
+  layout();
+  window.addEventListener('resize', layout);
+  document.fonts?.ready.then(() => { layout(); ScrollTrigger.refresh(); });
+  const onScroll = () => header.classList.toggle('is-docked', scrollY() >= dockAt - 2);
+  if (lenis) lenis.on('scroll', onScroll);
+  else window.addEventListener('scroll', onScroll, { passive: true });
 
   let current = -1;
   let triggers = [];
@@ -111,6 +138,7 @@ function main() {
     count.textContent = `${String(i + 1).padStart(2, '0')} / 07`;
     root.dataset.station = s.id;
     $$('[data-tick]').forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+    $$('[data-menu-go]').forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     range.setAttribute('aria-valuetext', s.title);
   }
 
@@ -118,27 +146,27 @@ function main() {
     triggers.forEach((t) => t.kill());
     triggers = [];
     if (reduce.matches) return;
-    $$('[data-in]', panel).forEach((el, k) => {
-      gsap.fromTo(el, { y: 28, opacity: 0 }, {
-        y: 0, opacity: 1, duration: 0.7, ease: 'power3.out', delay: k < 3 ? k * 0.06 : 0,
-        scrollTrigger: k < 3 ? undefined : { trigger: el, start: 'top 92%', once: true },
+    $$('[data-in]', panel).forEach((el) => {
+      gsap.fromTo(el, { y: 24, opacity: 0 }, {
+        y: 0, opacity: 1, duration: 0.7, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 94%', once: true },
       });
     });
     $$('[data-reveal]', panel).forEach((el) => {
-      gsap.fromTo(el, { clipPath: 'inset(18% 0% 18% 0% round 20px)', scale: 1.06 }, {
-        clipPath: 'inset(0% 0% 0% 0% round 20px)', scale: 1, ease: 'none',
+      gsap.fromTo(el, { clipPath: 'inset(14% 0% 14% 0%)', scale: 1.05 }, {
+        clipPath: 'inset(0% 0% 0% 0%)', scale: 1, ease: 'none',
         scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 45%', scrub: true },
       });
     });
-    // Projects: image wipes up from the bottom, then drifts slightly while scrolling; meta slides in from the left
+    // Projects: image wipes up from the bottom, then drifts while scrolling; meta slides in from the left
     $$('.project', panel).forEach((row) => {
       const media = $('.project__media', row);
       const img = $('img', row);
       const meta = $('.project__meta', row);
       const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 88%', once: true } });
-      tl.fromTo(media, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'expo.out' })
+      tl.fromTo(media, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.out' })
         .fromTo(img, { scale: 1.25 }, { scale: 1, duration: 1.4, ease: 'expo.out' }, 0)
-        .fromTo(meta.children, { x: -24, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, stagger: 0.06, ease: 'power3.out' }, 0.2);
+        .fromTo(meta.children, { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, stagger: 0.05, ease: 'power3.out' }, 0.2);
       gsap.fromTo(img, { yPercent: -6 }, {
         yPercent: 6, ease: 'none',
         scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true },
@@ -149,7 +177,7 @@ function main() {
       if (!len) return;
       gsap.fromTo(p, { strokeDasharray: len, strokeDashoffset: len }, {
         strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut',
-        scrollTrigger: { trigger: p.closest('.trip'), start: 'top 85%', once: true },
+        scrollTrigger: { trigger: p.closest('.trip'), start: 'top 88%', once: true },
       });
     });
     triggers = ScrollTrigger.getAll();
@@ -166,20 +194,17 @@ function main() {
     if (history.replaceState) history.replaceState(null, '', `#${STATIONS[i].id}`);
     const swap = () => {
       panels.forEach((p, k) => { p.hidden = k !== current; });
-      const next = panels[current];
-      if (lenis) lenis.scrollTo(0, { immediate: true });
-      else window.scrollTo(0, 0);
-      header.classList.remove('is-docked');
-      animatePanel(next);
+      // Already reading content? Stay docked at the start of the new station instead of jumping back to the hero
+      if (scrollY() > dockAt) scrollTo(dockAt);
+      animatePanel(panels[current]);
       ScrollTrigger.refresh();
     };
     if (instant || reduce.matches || !prev || prev.hidden) return swap();
-    gsap.to(prev, { opacity: 0, y: -12, duration: 0.22, ease: 'power2.in', overwrite: true, onComplete: () => { gsap.set(prev, { clearProps: 'opacity,transform' }); swap(); } });
+    gsap.to(prev, { opacity: 0, y: -10, duration: 0.2, ease: 'power2.in', overwrite: true, onComplete: () => { gsap.set(prev, { clearProps: 'opacity,transform' }); swap(); } });
   }
 
   renderTicks((i) => show(i));
 
-  // Slider: live title + colour while dragging, switch content on every whole step, snap on release
   range.addEventListener('input', () => {
     const v = Number(range.value);
     root.style.setProperty('--v', v);
@@ -189,31 +214,38 @@ function main() {
   const snap = () => show(Math.round(Number(range.value)));
   range.addEventListener('change', snap);
   range.addEventListener('pointerup', snap);
-  $$('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(Number(a.dataset.go)); }));
+  $$('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(Number(a.dataset.go)); scrollTo(0); }));
 
-  // Reserve the header's full height so docking never shifts the content
-  const measure = () => {
-    if (header.classList.contains('is-docked')) return;
-    root.style.setProperty('--wl-h', `${header.offsetHeight}px`);
+  // Burger menu: every station once more as a list
+  const burger = $('[data-burger]');
+  const menu = $('[data-menu]');
+  const menuList = $('[data-menu-list]');
+  menuList.innerHTML = STATIONS.map(
+    (s, i) => `<li><button type="button" data-menu-go="${i}"><span class="menu__no">${String(i + 1).padStart(2, '0')}</span><span class="menu__t">${esc(s.title)}</span><span class="menu__l">${esc(s.line)}</span></button></li>`,
+  ).join('');
+  const setMenu = (open) => {
+    menu.hidden = !open;
+    burger.setAttribute('aria-expanded', String(open));
+    $('[data-burger-label]').textContent = open ? 'Menü schließen' : 'Menü öffnen';
+    root.classList.toggle('menu-open', open);
+    if (lenis) (open ? lenis.stop() : lenis.start());
+    if (open) $('[data-menu-go]', menu)?.focus();
+    else burger.focus();
   };
-  measure();
-  window.addEventListener('resize', measure);
-  document.fonts?.ready.then(measure);
-
-  // Header docks (compact) while scrolling down, returns to full size when scrolling up
-  let lastY = 0;
-  const onScroll = (y) => {
-    const down = y > lastY;
-    if (y > 120 && down) header.classList.add('is-docked');
-    else if (!down || y < 40) header.classList.remove('is-docked');
-    lastY = y;
-  };
-  if (lenis) lenis.on('scroll', ({ scroll }) => onScroll(scroll));
-  else window.addEventListener('scroll', () => onScroll(window.scrollY), { passive: true });
+  burger.addEventListener('click', () => setMenu(menu.hidden));
+  menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  burger.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });
+  menuList.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-menu-go]');
+    if (!b) return;
+    setMenu(false);
+    show(Number(b.dataset.menuGo));
+    scrollTo(dockAt);
+  });
 
   const fromHash = STATIONS.findIndex((s) => `#${s.id}` === location.hash);
   show(fromHash >= 0 ? fromHash : 0, { instant: true });
-  requestAnimationFrame(() => (lenis ? lenis.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0)));
+  requestAnimationFrame(() => scrollTo(0));
   window.addEventListener('hashchange', () => {
     const k = STATIONS.findIndex((s) => `#${s.id}` === location.hash);
     if (k >= 0) show(k);

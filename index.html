@@ -15,24 +15,40 @@
     <a class="skip" href="#inhalt">Zum Inhalt</a>
 
     <header class="wl" data-wl>
-      <div class="wl__bar">
-        <a class="wl__name" href="#agentur" data-go="0">Nico Hennecke</a>
-        <p class="wl__mini" aria-hidden="true"><span data-wl-mini></span></p>
-        <span class="wl__count" data-wl-count>01 / 07</span>
+      <div class="wl__top">
+        <a class="wl__name" href="#agentur" data-go="0" data-fit>Nico Hennecke</a>
       </div>
 
       <div class="wl__head">
+        <p class="wl__count" data-wl-count>01 / 07</p>
         <p class="wl__title" data-wl-title>Meine Agentur</p>
         <p class="wl__line" data-wl-line>hier arbeite ich</p>
       </div>
 
-      <div class="wl__slider">
-        <div class="wl__ends" aria-hidden="true"><span>Work</span><span>Life</span></div>
-        <label class="sr-only" for="wl-range">Work/Life-Regler</label>
-        <input id="wl-range" class="wl__range" type="range" min="0" max="6" step="0.01" value="0" data-wl-range />
-        <ol class="wl__ticks" data-wl-ticks></ol>
+      <div class="wl__strip">
+        <p class="wl__mini" aria-hidden="true" data-wl-mini>Meine Agentur</p>
+        <div class="wl__slider">
+          <div class="wl__ends" aria-hidden="true"><span>Work</span><span>Life</span></div>
+          <label class="sr-only" for="wl-range">Work/Life-Regler</label>
+          <input id="wl-range" class="wl__range" type="range" min="0" max="6" step="0.01" value="0" data-wl-range />
+          <ol class="wl__ticks" data-wl-ticks></ol>
+        </div>
       </div>
     </header>
+
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-burger>
+      <span class="sr-only" data-burger-label>Menü öffnen</span>
+      <span class="burger__bars" aria-hidden="true"><span></span><span></span></span>
+    </button>
+
+    <nav class="menu" id="menu" aria-label="Stationen" data-menu hidden>
+      <ol class="menu__list" data-menu-list></ol>
+      <div class="menu__foot">
+        <a href="https://haena-web.vercel.app/">Hæna</a>
+        <a href="/impressum.html">Impressum</a>
+        <a href="/datenschutz.html">Datenschutz</a>
+      </div>
+    </nav>
 
     <main id="inhalt">
       <!-- 1 · Meine Agentur -->
