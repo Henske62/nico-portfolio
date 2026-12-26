@@ -24,12 +24,20 @@ export function initName(el, { reduce }) {
   let pointer = null;
   let raf = 0;
 
+  // The font only has a weight axis: lighter means narrower. The size is fixed by the heaviest
+  // cut (so the name is always exactly as tall), the missing width goes into the letter spacing.
   function fit() {
-    letters.forEach((l) => { l.style.fontWeight = String(Math.round(base)); });
     const target = document.documentElement.clientWidth * 0.85;
+    el.style.letterSpacing = '0px';
+    letters.forEach((l) => { l.style.fontWeight = String(W_WORK); });
     el.style.fontSize = '100px';
-    const w = el.scrollWidth;
-    if (w) el.style.fontSize = `${(100 * target) / w}px`;
+    const w0 = el.scrollWidth;
+    if (!w0) return;
+    el.style.fontSize = `${(100 * target) / w0}px`;
+    letters.forEach((l) => { l.style.fontWeight = String(Math.round(base)); });
+    const gap = (target - el.scrollWidth) / (letters.length - 1);
+    el.style.letterSpacing = `${Math.max(0, gap)}px`;
+    letters[letters.length - 1].style.letterSpacing = '0px';
     const er = el.getBoundingClientRect();
     centers = letters.map((l) => {
       const r = l.getBoundingClientRect();
