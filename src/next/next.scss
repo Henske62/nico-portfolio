@@ -564,3 +564,6 @@ html.has-cur, html.has-cur a, html.has-cur button, html.has-cur input, html.has-
 }
 #station-gedichte .poem p { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.6; }
 #station-gedichte .poem .poem__meta { font-size: var(--fs-s); }
+
+/* ---------- Station icon: 16 × 16 pixels in the header ink (pixelicon.js) ---------- */
+.intro__icon { display: block; width: clamp(64px, 7.4vw, 112px); height: auto; aspect-ratio: 1; margin-bottom: clamp(14px, 2vw, 28px); color: var(--h-ink); image-rendering: pixelated; transition: color 0.5s ease; }
