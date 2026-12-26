@@ -418,3 +418,9 @@ html.menu-open { overflow: hidden; }
 .side .side__hobby { aspect-ratio: 16 / 9; }
 .side__cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .side__cases img { aspect-ratio: 1 / 1; }
+
+/* ---------- Header motion (motion.js) ---------- */
+.wl__name .nl { display: inline-block; }
+.roll { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.wl__mini.roll { display: block; }
+.roll__in { display: inline-block; will-change: transform; }

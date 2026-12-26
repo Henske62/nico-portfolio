@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { PROJECTS } from '../js/utils.js';
 import outlines from './country-outlines.json';
+import { initName, makeRoller } from './motion.js';
 import './next.scss';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -79,14 +80,6 @@ function renderTicks(go) {
   });
 }
 
-function fitName(el) {
-  // Giant name: exactly 85 % of the viewport width, whatever the font metrics
-  const target = document.documentElement.clientWidth * 0.85;
-  el.style.fontSize = '100px';
-  const w = el.scrollWidth;
-  if (w) el.style.fontSize = `${(100 * target) / w}px`;
-}
-
 function main() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   renderProjects();
@@ -114,8 +107,13 @@ function main() {
 
   // The hero is sticky with a negative top: it scrolls away until only the slider strip is left (docked)
   let dockAt = 0;
+  const nameFx = initName(name, { reduce: reduce.matches });
+  const rollTitle = makeRoller(title, { reduce: reduce.matches });
+  const rollLine = makeRoller(line, { reduce: reduce.matches });
+  const rollCount = makeRoller(count, { reduce: reduce.matches });
+  const rollMini = makeRoller(mini, { reduce: reduce.matches });
   const layout = () => {
-    fitName(name);
+    nameFx.fit();
     const stripH = strip.offsetHeight;
     root.style.setProperty('--strip-h', `${stripH}px`);
     dockAt = header.offsetHeight - stripH;
@@ -132,10 +130,10 @@ function main() {
 
   function setLabels(i) {
     const s = STATIONS[i];
-    title.textContent = s.title;
-    line.textContent = s.line;
-    mini.textContent = s.title;
-    count.textContent = `${String(i + 1).padStart(2, '0')} / 07`;
+    rollTitle(s.title);
+    rollLine(s.line);
+    rollMini(s.title);
+    rollCount(`${String(i + 1).padStart(2, '0')} / 07`);
     root.dataset.station = s.id;
     $$('[data-tick]').forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     $$('[data-menu-go]').forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
@@ -183,10 +181,25 @@ function main() {
     triggers = ScrollTrigger.getAll();
   }
 
+  // Slider value: drives the CSS var, the name weight and the handle position
+  const knob = { v: 0 };
+  let dragging = false;
+  function setV(v) {
+    knob.v = v;
+    range.value = v;
+    root.style.setProperty('--v', v);
+    nameFx.setV(v);
+  }
+  // Released or clicked: the handle glides to the station and settles with a small overshoot
+  function glide(i, instant) {
+    gsap.killTweensOf(knob);
+    if (instant || reduce.matches) return setV(i);
+    gsap.to(knob, { v: i, duration: 0.7, ease: 'back.out(1.7)', onUpdate: () => setV(Math.max(0, Math.min(6, knob.v))) });
+  }
+
   function show(i, { instant = false } = {}) {
     i = Math.max(0, Math.min(6, i));
-    range.value = i;
-    root.style.setProperty('--v', i);
+    if (!dragging) glide(i, instant);
     if (i === current) return;
     const prev = panels[current];
     current = i;
@@ -205,15 +218,24 @@ function main() {
 
   renderTicks((i) => show(i));
 
+  range.addEventListener('pointerdown', () => { dragging = true; gsap.killTweensOf(knob); });
   range.addEventListener('input', () => {
+    if (!dragging) return;
     const v = Number(range.value);
-    root.style.setProperty('--v', v);
+    setV(v);
     const i = Math.round(v);
     if (i !== current) show(i);
   });
-  const snap = () => show(Math.round(Number(range.value)));
-  range.addEventListener('change', snap);
-  range.addEventListener('pointerup', snap);
+  const snap = () => { dragging = false; show(Math.round(Number(range.value))); };
+  window.addEventListener('pointerup', () => { if (dragging) snap(); });
+  window.addEventListener('pointercancel', () => { if (dragging) snap(); });
+  // Keyboard: one station per key press
+  range.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowUp: 1, PageUp: 1, ArrowLeft: -1, ArrowDown: -1, PageDown: -1 }[e.key];
+    if (step) { e.preventDefault(); show(current + step); }
+    else if (e.key === 'Home') { e.preventDefault(); show(0); }
+    else if (e.key === 'End') { e.preventDefault(); show(6); }
+  });
   $$('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); show(Number(a.dataset.go)); scrollTo(0); }));
 
   // Burger menu: every station once more as a list
