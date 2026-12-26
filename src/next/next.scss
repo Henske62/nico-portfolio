@@ -588,3 +588,28 @@ main { overflow-x: clip; }
 /* ---------- Menu: only the station titles, set bottom left ---------- */
 .menu { justify-content: flex-end; }
 .menu__list button { display: block; width: auto; padding: 4px 0; }
+
+/* ---------- Agentur: everything set flush left, a large pixel Æ on the right (aemark.js) ---------- */
+.ae { color: var(--ink); }
+.ae canvas { display: block; }
+#station-agentur .steps { display: flex; flex-direction: column; gap: 18px; background: none; border: 0; }
+#station-agentur .steps li { padding: 0; background: none; }
+#station-agentur .cta { padding: 0; background: none; }
+@media (max-width: 760px) {
+  .ae { width: 100%; aspect-ratio: 1; }
+}
+@media (min-width: 761px) {
+  #station-agentur .wrap > * { grid-column: 1 / span 6; }
+  #station-agentur .wrap > .lead-p { margin-top: calc(-1 * clamp(24px, 3vw, 56px)); }
+  #station-agentur .wrap > .block, #station-agentur .wrap > .cta { display: flex; flex-direction: column; gap: 14px; padding-top: 0; border: 0; }
+  #station-agentur .block > .duo { max-width: 34em; }
+  #station-agentur .rows li { grid-template-columns: minmax(0, 13em) minmax(0, 1fr); }
+  #station-agentur .wrap > .ae { grid-column: 8 / -1; grid-row: 1 / span 12; align-self: stretch; }
+  .ae canvas { position: sticky; top: calc(var(--strip-h, 110px) + 4vh); }
+  .ae { height: 100%; }
+}
+
+/* Big burger scrolls away with the name; it comes back small and fixed once the strip docks */
+.burger { position: absolute; }
+.wl.is-docked ~ .burger, html.menu-open .burger { position: fixed; }
+#station-agentur .cta > .cta__h { padding-left: 0; }

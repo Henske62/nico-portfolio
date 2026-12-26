@@ -6,6 +6,7 @@ import countries from './countries-54.json';
 import { initName, makeRoller } from './motion.js';
 import { initPeek, initCursor, revealLines } from './fx.js';
 import { initMosaic } from './mosaic.js';
+import { initAeMark } from './aemark.js';
 import './next.scss';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -92,6 +93,7 @@ function main() {
   initPeek($('[data-projects]'), $('[data-peek]'), { reduce: reduce.matches });
   initCursor({ reduce: reduce.matches });
   renderTrips();
+  initAeMark($('[data-ae]'), { reduce: reduce.matches });
 
   const root = document.documentElement;
   const header = $('[data-wl]');
