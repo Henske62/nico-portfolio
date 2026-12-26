@@ -381,3 +381,40 @@ html.menu-open { overflow: hidden; }
   .trip > .timeline__when { align-self: start; }
   .trip > .trip__body { align-self: center; }
 }
+
+/* ==========================================================================
+   No decorative lines: structure comes from spacing, size and surface only.
+   Kept on purpose: slider track, timeline line, travel progress bar.
+   ========================================================================== */
+.wl__strip, .menu__list, .menu__list li, .foot { border: 0; }
+.rows li, .rows li:last-child, .facts div { border: 0; }
+.rows li { padding: 7px 0; }
+.facts div { padding: 5px 0; }
+.block__h, .side__from, .poem h2 { border: 0; padding-top: 0; }
+.slot { border: 0; }
+.steps { gap: 12px; background: none; border: 0; }
+.steps li { background: var(--soft); }
+.btn--ghost { border: 0; background: var(--soft); }
+.btn--ghost:hover { background: var(--ink); color: var(--bg); }
+.burger { border: 0; background: var(--h-ink); color: var(--h-bg); }
+.menu__list button { padding: 10px 0; }
+.foot { background: var(--soft); }
+@media (min-width: 761px) {
+  .wrap > .block, .poem { border: 0; padding-top: 0; }
+}
+
+/* Gallery images smaller: projects as image + text side by side, still one per row */
+@media (min-width: 761px) {
+  .project__media { grid-column: 1 / 7; grid-row: 1; aspect-ratio: 3 / 2; }
+  .project__meta { grid-column: 7 / -1; grid-row: 1; align-self: end; grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: var(--gap); }
+  .project__no { grid-column: 1 / 2; grid-row: 1; }
+  .project__tag { grid-column: 2 / -1; grid-row: 1; padding-top: 0; }
+  .project__title { grid-column: 2 / -1; grid-row: 2; }
+  .project__sum { grid-column: 2 / -1; grid-row: 3; }
+  .wrap > .projects { gap: clamp(40px, 5vw, 72px); }
+}
+
+/* Side projects: smaller hobby picture, the three case images as small tiles */
+.side .side__hobby { aspect-ratio: 16 / 9; }
+.side__cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.side__cases img { aspect-ratio: 1 / 1; }
