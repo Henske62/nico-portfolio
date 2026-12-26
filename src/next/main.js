@@ -2,7 +2,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { PROJECTS } from '../js/utils.js';
-import outlines from './country-outlines.json';
+import countries from './countries-54.json';
 import { initName, makeRoller } from './motion.js';
 import './next.scss';
 
@@ -44,7 +44,6 @@ function renderProjects() {
       <a href="/projects/${esc(p.slug)}.html">
         <span class="project__media"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="${i < 2 ? 'eager' : 'lazy'}" /></span>
         <span class="project__meta">
-          <span class="project__no">${String(i + 1).padStart(2, '0')}</span>
           <span class="project__title">${esc(p.title)}</span>
           <span class="project__tag">${esc(p.tag)} · ${esc(p.year)}</span>
           <span class="project__sum">${esc(p.summary || '')}</span>
@@ -55,18 +54,26 @@ function renderProjects() {
     .join('');
 }
 
+/** Placeholder: which countries count as visited, until the real list (or the travel atlas) feeds this */
+const BEEN = new Set([
+  'Deutschland', 'Niederlande', 'Belgien', 'Luxemburg', 'Frankreich', 'Spanien', 'Portugal', 'Italien', 'Schweiz',
+  'Österreich', 'Tschechien', 'Polen', 'Ungarn', 'Kroatien', 'Griechenland', 'Dänemark', 'Schweden', 'Norwegen',
+  'Island', 'Irland', 'Vereinigtes Königreich', 'Türkei', 'Israel',
+]);
+
 function renderTrips() {
   $('[data-trips]').innerHTML = TRIPS.map(
     (t) => `
-    <li class="trip" data-in>
-      <span class="timeline__when">${esc(t.when)}</span>
-      <svg class="trip__shape" viewBox="0 0 100 100" aria-hidden="true"><path d="${outlines[t.cc] || ''}" /></svg>
-      <div class="trip__body">
-        <h2 class="timeline__role">${esc(t.place)}</h2>
-        <p class="text">${esc(t.text)}</p>
-      </div>
-    </li>`,
+    <li><span>${esc(t.when)}</span><strong>${esc(t.place)}</strong><span>${esc(t.text)}</span></li>`,
   ).join('');
+  // Collector's album: every country as a sticker, the visited ones filled in
+  const list = [...countries].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+  $('[data-album]').innerHTML = list
+    .map((c) => {
+      const been = BEEN.has(c.name);
+      return `<li class="stamp${been ? ' is-been' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="${c.d}" /></svg><span>${esc(c.name)}</span><span class="sr-only">${been ? ' (schon da)' : ' (noch offen)'}</span></li>`;
+    })
+    .join('');
 }
 
 function renderTicks(go) {
@@ -170,14 +177,20 @@ function main() {
         scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true },
       });
     });
-    $$('.trip__shape path', panel).forEach((p) => {
-      const len = p.getTotalLength ? p.getTotalLength() : 0;
-      if (!len) return;
-      gsap.fromTo(p, { strokeDasharray: len, strokeDashoffset: len }, {
-        strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut',
-        scrollTrigger: { trigger: p.closest('.trip'), start: 'top 88%', once: true },
+    const album = $('[data-album]', panel);
+    if (album) {
+      gsap.fromTo($$('.stamp', album), { opacity: 0, scale: 0.6 }, {
+        opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(2)', stagger: { each: 0.018, from: 'random' },
+        scrollTrigger: { trigger: album, start: 'top 85%', once: true },
       });
-    });
+    }
+    const n = $('[data-count]', panel);
+    if (n) {
+      const to = Number(n.dataset.count || n.textContent) || 0;
+      n.dataset.count = to;
+      const o = { v: 0 };
+      gsap.to(o, { v: to, duration: 1.4, ease: 'power3.out', onUpdate: () => { n.textContent = Math.round(o.v); } });
+    }
     triggers = ScrollTrigger.getAll();
   }
 

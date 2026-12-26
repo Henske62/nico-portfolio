@@ -286,11 +286,18 @@
       <section class="station" id="station-reisen" data-station-panel="reisen" aria-labelledby="reisen-h" hidden>
         <div class="wrap">
           <div class="count" data-in>
-            <h1 class="count__n" id="reisen-h">[23] <span>/ 54</span></h1>
+            <h1 class="count__n" id="reisen-h">[<b data-count>23</b>] <span>/ 54</span></h1>
             <p class="lead-p">Länder in Europa und Nahost. Ziel: alle, bis 30. Freizeitparks zählen.</p>
             <div class="progress" role="img" aria-label="Fortschritt: [23] von 54 Ländern"><span style="width: 43%"></span></div>
           </div>
-          <ol class="trips" data-trips></ol>
+          <div class="album-wrap" data-in>
+            <p class="album__key"><span class="is-been">Schon da</span><span>Noch offen</span></p>
+            <ol class="album" data-album aria-label="Alle 54 Länder, besuchte hervorgehoben"></ol>
+          </div>
+          <div class="block" data-in>
+            <h2 class="block__h">Zuletzt unterwegs</h2>
+            <ol class="log" data-trips></ol>
+          </div>
           <div class="actions" data-in>
             <a class="btn btn--ghost" href="#reisen">[Zum Reise-Atlas]</a>
           </div>
@@ -300,42 +307,44 @@
       <!-- 7 · Mein Köln -->
       <section class="station" id="station-koeln" data-station-panel="koeln" aria-labelledby="koeln-h" hidden>
         <div class="wrap">
-          <h1 class="lead-h" id="koeln-h" data-in>Henne oder Ecke? Bei mir gibt’s nur eine Antwort: beides.</h1>
-          <img class="wide" src="/images/nico-portrait-wide.webp" alt="Nico Hennecke in einer Kölner Straße" loading="lazy" data-reveal />
+          <h1 class="koeln-h" id="koeln-h" data-in>Henne oder Ecke? <span>Beides.</span></h1>
 
-          <div class="block" data-in>
-            <h2 class="block__h">Über mich</h2>
-            <p class="text">
-              Hi, ich bin Nico: Mitgründer von Hæna, Art Director und in Köln zu Hause. Sonntags eher auf dem Court als am
-              Schreibtisch, Padel, Beachvolleyball, Gaming. Wenn’s stiller wird: Filme, Gedichte, Donald Duck und ein Stapel
-              Kartenspiele. Sport schaue ich fast alles, Olympia und Rennsport besonders. Freizeitparks sind Pflicht.
-            </p>
-            <p class="text">Und ja: Ich trinke gerne Kölsch. Kein Kaffee.</p>
+          <div class="me" data-in>
+            <img class="me__img" src="/images/nico-portrait.webp" alt="Nico Hennecke, lächelnd in einer Kölner Straße" width="960" height="1200" loading="lazy" />
+            <div class="me__text">
+              <h2 class="block__h">Über mich</h2>
+              <p class="me__lead">Hi, ich bin Nico: Mitgründer von Hæna, Art Director und in Köln zu Hause.</p>
+              <p class="text">
+                Sonntags eher auf dem Court als am Schreibtisch: Padel, Beachvolleyball, Gaming. Wenn’s stiller wird: Filme,
+                Gedichte, Donald Duck und ein Stapel Kartenspiele. Sport schaue ich fast alles, Olympia und Rennsport besonders.
+                Freizeitparks sind Pflicht.
+              </p>
+              <p class="text">Und ja: Ich trinke gerne Kölsch. Kein Kaffee.</p>
+            </div>
           </div>
 
           <div class="block" data-in>
             <h2 class="block__h">Köln in vier Zeilen</h2>
-            <ul class="rows">
-              <li><strong>Veedel</strong><span>[Dein Veedel]</span></li>
-              <li><strong>Kölsch</strong><span>[Lieblings-Kölsch]</span></li>
-              <li><strong>Court</strong><span>[Wo du Padel spielst]</span></li>
-              <li><strong>Lieblingsort</strong><span>[Kneipe, Ecke, Rheinufer]</span></li>
-            </ul>
+            <p class="lines">
+              Mein Veedel ist <em>[Dein Veedel]</em>.<br />
+              Mein Kölsch heißt <em>[Lieblings-Kölsch]</em>.<br />
+              Padel spiele ich <em>[wo du Padel spielst]</em>.<br />
+              Und am liebsten sitze ich <em>[Kneipe, Ecke, Rheinufer]</em>.
+            </p>
           </div>
 
           <div class="block" data-in>
             <h2 class="block__h">Gerade auf dem Stapel</h2>
-            <ul class="rows">
-              <li><strong>Comic</strong><span>[Titel]</span></li>
-              <li><strong>Spiel</strong><span>[Titel]</span></li>
-              <li><strong>Film oder Serie</strong><span>[Titel]</span></li>
+            <ul class="pile">
+              <li><span>Comic</span><strong>[Titel]</strong></li>
+              <li><span>Spiel</span><strong>[Titel]</strong></li>
+              <li><span>Film oder Serie</span><strong>[Titel]</strong></li>
             </ul>
           </div>
 
-          <div class="cta" data-in>
-            <p class="cta__h">Auf ein Kölsch?</p>
+          <div class="hello" data-in>
             <p class="text">Padel, Kino, Gaming-Abend oder einfach Hallo. Ohne Pitch.</p>
-            <a class="btn btn--ink" href="mailto:nico@hennecke.email?subject=Auf%20ein%20K%C3%B6lsch">Schreib mir</a>
+            <a class="hello__link" href="mailto:nico@hennecke.email?subject=Auf%20ein%20K%C3%B6lsch">Auf ein Kölsch? <span aria-hidden="true">→</span></a>
           </div>
         </div>
       </section>
