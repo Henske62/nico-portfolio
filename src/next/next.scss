@@ -570,3 +570,6 @@ html.has-cur, html.has-cur a, html.has-cur button, html.has-cur input, html.has-
 .mosaic { position: absolute; top: 0; left: 0; z-index: 0; pointer-events: none; image-rendering: pixelated; }
 .wl > :not(.mosaic), .intro > :not(.mosaic):not(.intro__down) { position: relative; z-index: 1; }
 .intro__down { z-index: 1; }
+
+/* Stickers overshoot when they pop in: keep that from widening the page */
+main { overflow-x: clip; }

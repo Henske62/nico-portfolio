@@ -1,8 +1,7 @@
 /**
- * Header background as a slow pixel mosaic in the station colour.
+ * Header background as a pixel mosaic in the station colour, drifting at 60 fps.
  * One low-resolution field covers header + intro; each gets its own canvas, scaled up with hard edges.
  * Tones drift slowly (value noise, stretched vertically into streaks), the pointer lifts the cells near it.
- * Frames step at a low rate on purpose: it should feel like pixels, not like a fluid gradient.
  */
 
 const parse = (c) => {
@@ -75,8 +74,8 @@ export function initMosaic(header, intro, { reduce = false } = {}) {
     const ink = parse(getComputedStyle(header).color);
     // light stations get a softer range than the saturated blue ones
     const lum = (0.299 * base[0] + 0.587 * base[1] + 0.114 * base[2]) / 255;
-    const up = lum > 0.8 ? 0.75 : 0.46;
-    const down = lum > 0.8 ? 0.13 : 0.24;
+    const up = lum > 0.8 ? 0.88 : 0.58;
+    const down = lum > 0.8 ? 0.18 : 0.3;
     for (const p of parts) {
       if (!p.rows) continue;
       if (!img || img.width !== cols || img.height !== p.rows) img = p.ctx.createImageData(cols, p.rows);
@@ -85,12 +84,12 @@ export function initMosaic(header, intro, { reduce = false } = {}) {
         const gy = y + p.y0;
         for (let x = 0; x < cols; x++) {
           // stretched vertically: streaky columns rather than round blobs
-          let n = (noise(x * 0.16, gy * 0.07, t) * 0.75 + noise(x * 0.5, gy * 0.22, t * 1.6) * 0.25) * 1.6;
+          let n = (noise(x * 0.16 + t * 0.9, gy * 0.07, t) * 0.75 + noise(x * 0.5 - t * 1.4, gy * 0.22, t * 1.6) * 0.25) * 1.8;
           if (ptr.k > 0.01) {
             const dx = x - ptr.x;
             const dy = gy - ptr.y;
             const f = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy * 0.6) / 6);
-            n += f * f * 0.9 * ptr.k;
+            n += f * f * 1.2 * ptr.k;
           }
           const i = (y * cols + x) * 4;
           if (n >= 0) {
@@ -113,13 +112,12 @@ export function initMosaic(header, intro, { reduce = false } = {}) {
 
   function loop(now) {
     requestAnimationFrame(loop);
-    // about 10 frames per second: stepped like pixels
-    if (now - last < 100) return;
-    const dt = Math.min(0.3, (now - last) / 1000);
+    // every frame (60 fps): the blocks stay hard-edged, only their tones glide
+    const dt = Math.min(0.05, (now - (last || now)) / 1000);
     last = now;
     if (header.getBoundingClientRect().bottom <= 0 && intro.getBoundingClientRect().bottom <= 0) return;
-    t += dt * 0.12;
-    ptr.k += ((ptr.on ? 1 : 0) - ptr.k) * 0.25;
+    t += dt * 0.38;
+    ptr.k += ((ptr.on ? 1 : 0) - ptr.k) * 0.08;
     frame();
   }
 
