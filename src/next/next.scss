@@ -424,3 +424,11 @@ html.menu-open { overflow: hidden; }
 .roll { display: block; overflow: hidden; padding-bottom: 0.14em; margin-bottom: -0.14em; }
 .wl__mini.roll { display: block; }
 .roll__in { display: inline-block; will-change: transform; }
+
+/* ---------- Accent: one strong blue for labels, numbers and what is active ---------- */
+:root { --accent: #1c4ed8; }
+.block__h, .side__from, .side__from strong, .poem h2, .poem .poem__meta,
+.timeline__when, .project__no, .project__tag, .count__n span, .link { color: var(--accent); }
+.progress span { background: var(--accent); }
+.timeline__item.is-now::before, .trip:first-child::before { background: var(--accent); border-color: var(--accent); }
+.project a:hover .project__title { color: var(--accent); }
