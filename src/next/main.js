@@ -254,6 +254,13 @@ function main() {
     if (open) $('[data-menu-go]', menu)?.focus();
     else burger.focus();
   };
+  // Scroll cue on the start screen: glides down to where the content begins
+  $('[data-down]').addEventListener('click', (e) => {
+    e.preventDefault();
+    const y = $('#inhalt').offsetTop - strip.offsetHeight;
+    if (lenis && !reduce.matches) lenis.scrollTo(y, { duration: 1.1 });
+    else window.scrollTo({ top: y, behavior: reduce.matches ? 'auto' : 'smooth' });
+  });
   burger.addEventListener('click', () => setMenu(menu.hidden));
   menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
   burger.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) setMenu(false); });

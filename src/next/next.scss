@@ -439,3 +439,12 @@ html.menu-open { overflow: hidden; }
 .poem .poem__meta { color: var(--muted); }
 .timeline__when, .project__tag { font-size: var(--fs-s); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--muted); }
 .intro__count { letter-spacing: 0.02em; }
+
+/* ---------- Scroll cue on the start screen ---------- */
+.intro { position: relative; }
+.intro__down { position: absolute; right: var(--pad); bottom: clamp(24px, 4vw, 44px); width: 48px; height: 48px; display: grid; place-items: center; background: var(--h-ink); color: var(--h-bg); text-decoration: none; font-size: 20px; line-height: 1; transition: background-color 0.5s ease, color 0.5s ease; }
+.intro__arrow { display: block; animation: cue 1.8s var(--ease) infinite; }
+.intro__down:hover .intro__arrow { animation-duration: 0.9s; }
+@keyframes cue { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(4px); } }
+@media (max-width: 760px) { .intro__down { width: 40px; height: 40px; right: 10px; } }
+@media (prefers-reduced-motion: reduce) { .intro__arrow { animation: none; } }
