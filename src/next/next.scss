@@ -518,3 +518,49 @@ html.menu-open { overflow: hidden; }
   .wrap > .hello { grid-column: 1 / -1; padding-top: clamp(24px, 4vw, 64px); }
 }
 @media (prefers-reduced-motion: reduce) { .stamp, .stamp path, .hello__link span { transition: none; } }
+
+/* ---------- Projekte: full-width index, image follows the pointer ---------- */
+.index { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.ix a { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 24px; align-items: baseline; padding: clamp(6px, 0.7vw, 10px) 0; text-decoration: none; transition: opacity 0.3s ease, color 0.2s ease; }
+.ix__name { font-size: clamp(30px, 5.2vw, 84px); line-height: 1; letter-spacing: -0.045em; font-weight: 650; }
+.ix__meta { font-size: var(--fs-s); color: var(--muted); }
+.ix__thumb { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; margin: 10px 0 18px; }
+@media (min-width: 761px) {
+  .wrap > .index { grid-column: 1 / -1; }
+  .ix a { grid-template-columns: minmax(0, 1fr) auto; }
+  .ix__meta { text-align: right; }
+  .ix__thumb { display: none; }
+  .index:hover .ix a { opacity: 0.2; }
+  .index:hover .ix a:hover { opacity: 1; color: var(--accent); }
+}
+.peek { position: fixed; top: 0; left: 0; z-index: 60; width: clamp(240px, 24vw, 400px); aspect-ratio: 4 / 3; pointer-events: none; opacity: 0; transform: translate3d(-999px, 0, 0); transition: opacity 0.2s steps(3); }
+.peek canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.peek.is-on { opacity: 1; }
+@media (max-width: 760px), (hover: none) { .peek { display: none; } }
+
+/* ---------- Cursor: a square that grows in steps ---------- */
+html.has-cur, html.has-cur a, html.has-cur button, html.has-cur input, html.has-cur label { cursor: none; }
+.cur, .cur__label { position: fixed; top: 0; left: 0; pointer-events: none; }
+.cur { z-index: 300; width: 0; height: 0; mix-blend-mode: difference; opacity: 0; transition: opacity 0.2s steps(2); }
+.cur.is-on { opacity: 1; }
+.cur::before { content: ''; position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; background: #fff; transition: width 0.18s steps(3), height 0.18s steps(3), left 0.18s steps(3), top 0.18s steps(3); }
+.cur.is-link::before { left: -14px; top: -14px; width: 28px; height: 28px; }
+.cur.is-down::before { left: -3px; top: -3px; width: 6px; height: 6px; }
+.cur.is-label::before { left: -4px; top: -4px; width: 8px; height: 8px; }
+.cur__label { z-index: 301; margin: 10px 0 0 14px; padding: 6px 9px; background: var(--accent); color: #fff; font-size: var(--fs-xs); font-weight: 700; line-height: 1; white-space: nowrap; opacity: 0; transition: opacity 0.15s steps(2); }
+.cur__label.is-on.is-label { opacity: 1; }
+@media (hover: none), (pointer: coarse) { .cur, .cur__label { display: none; } }
+
+/* ---------- Headlines: line by line out of a mask ---------- */
+.ln { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.ln__in { display: inline-block; will-change: transform; }
+
+/* ---------- Gedichte: one clean strip down the middle ---------- */
+@media (min-width: 761px) {
+  #station-gedichte .wrap > * { grid-column: 4 / span 6; }
+  #station-gedichte .wrap > .poems { display: flex; flex-direction: column; gap: clamp(72px, 9vw, 144px); padding-top: clamp(24px, 4vw, 64px); }
+  #station-gedichte .poem { display: flex; flex-direction: column; gap: 14px; }
+  #station-gedichte .poem > h2, #station-gedichte .poem > p { grid-column: auto; grid-row: auto; }
+}
+#station-gedichte .poem p { font-size: clamp(18px, 1.5vw, 22px); line-height: 1.6; }
+#station-gedichte .poem .poem__meta { font-size: var(--fs-s); }

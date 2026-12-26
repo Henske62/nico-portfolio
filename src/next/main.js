@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import { PROJECTS } from '../js/utils.js';
 import countries from './countries-54.json';
 import { initName, makeRoller } from './motion.js';
+import { initPeek, initCursor, revealLines } from './fx.js';
 import './next.scss';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -39,15 +40,12 @@ function renderProjects() {
   const items = PROJECTS.filter((p) => p.slug !== 'padeldesk' && p.slug !== 'colletro');
   list.innerHTML = items
     .map(
-      (p, i) => `
-    <li class="project">
-      <a href="/projects/${esc(p.slug)}.html">
-        <span class="project__media"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="${i < 2 ? 'eager' : 'lazy'}" /></span>
-        <span class="project__meta">
-          <span class="project__title">${esc(p.title)}</span>
-          <span class="project__tag">${esc(p.tag)} · ${esc(p.year)}</span>
-          <span class="project__sum">${esc(p.summary || '')}</span>
-        </span>
+      (p) => `
+    <li class="ix" data-in>
+      <a href="/projects/${esc(p.slug)}.html" data-img="${esc(p.image)}" data-cur="Ansehen">
+        <span class="ix__name">${esc(p.title)}</span>
+        <span class="ix__meta">${esc(p.tag)} · ${esc(p.year)}</span>
+        <img class="ix__thumb" src="${esc(p.image)}" alt="" loading="lazy" />
       </a>
     </li>`,
     )
@@ -90,6 +88,8 @@ function renderTicks(go) {
 function main() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   renderProjects();
+  initPeek($('[data-projects]'), $('[data-peek]'), { reduce: reduce.matches });
+  initCursor({ reduce: reduce.matches });
   renderTrips();
 
   const root = document.documentElement;
@@ -151,7 +151,12 @@ function main() {
     triggers.forEach((t) => t.kill());
     triggers = [];
     if (reduce.matches) return;
+    $$('h1:not(.count__n)', panel).forEach((el) => {
+      gsap.set(el, { opacity: 1 });
+      ScrollTrigger.create({ trigger: el, start: 'top 92%', once: true, onEnter: () => revealLines(el) });
+    });
     $$('[data-in]', panel).forEach((el) => {
+      if (el.matches('h1:not(.count__n)')) return;
       gsap.fromTo(el, { y: 24, opacity: 0 }, {
         y: 0, opacity: 1, duration: 0.7, ease: 'power3.out',
         scrollTrigger: { trigger: el, start: 'top 94%', once: true },
@@ -161,20 +166,6 @@ function main() {
       gsap.fromTo(el, { clipPath: 'inset(14% 0% 14% 0%)', scale: 1.05 }, {
         clipPath: 'inset(0% 0% 0% 0%)', scale: 1, ease: 'none',
         scrollTrigger: { trigger: el, start: 'top 95%', end: 'top 45%', scrub: true },
-      });
-    });
-    // Projects: image wipes up from the bottom, then drifts while scrolling; meta slides in from the left
-    $$('.project', panel).forEach((row) => {
-      const media = $('.project__media', row);
-      const img = $('img', row);
-      const meta = $('.project__meta', row);
-      const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 88%', once: true } });
-      tl.fromTo(media, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'expo.out' })
-        .fromTo(img, { scale: 1.25 }, { scale: 1, duration: 1.4, ease: 'expo.out' }, 0)
-        .fromTo(meta.children, { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, stagger: 0.05, ease: 'power3.out' }, 0.2);
-      gsap.fromTo(img, { yPercent: -6 }, {
-        yPercent: 6, ease: 'none',
-        scrollTrigger: { trigger: row, start: 'top bottom', end: 'bottom top', scrub: true },
       });
     });
     const album = $('[data-album]', panel);
