@@ -587,5 +587,4 @@ main { overflow-x: clip; }
 
 /* ---------- Menu: only the station titles, set bottom left ---------- */
 .menu { justify-content: flex-end; }
-.menu__list button { display: block; width: auto; padding: 2px 0; }
-.menu__t { font-size: clamp(32px, 5.6vw, 88px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; }
+.menu__list button { display: block; width: auto; padding: 4px 0; }
