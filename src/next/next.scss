@@ -145,12 +145,6 @@ html.menu-open { overflow: hidden; }
 /* Burger: fixed top right, opens every station as a list */
 .burger { position: fixed; top: var(--pad); right: var(--pad); z-index: 100; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 1px solid var(--h-ink); background: var(--h-bg); color: var(--h-ink); cursor: pointer; transition: background-color 0.5s ease, color 0.5s ease, border-color 0.5s ease; }
 .wl.is-docked ~ .burger { top: 10px; }
-.burger__bars { position: relative; width: 20px; height: 10px; }
-.burger__bars span { position: absolute; left: 0; right: 0; height: 2px; background: currentColor; transition: transform 0.3s var(--ease), top 0.3s var(--ease); }
-.burger__bars span:first-child { top: 0; }
-.burger__bars span:last-child { top: 8px; }
-.burger[aria-expanded='true'] .burger__bars span:first-child { top: 4px; transform: rotate(45deg); }
-.burger[aria-expanded='true'] .burger__bars span:last-child { top: 4px; transform: rotate(-45deg); }
 
 .menu { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; padding: calc(var(--pad) + 72px) var(--pad) var(--pad); background: var(--h-bg); color: var(--h-ink); overflow-y: auto; }
 .menu[hidden] { display: none; }
@@ -289,7 +283,6 @@ html.menu-open { overflow: hidden; }
   :root { --pad: 12px; }
   .burger { width: 34px; height: 34px; top: 14px; right: 10px; }
   .wl.is-docked ~ .burger { top: 10px; }
-  .burger__bars { width: 16px; }
 }
 
 /* ==========================================================================
@@ -573,3 +566,21 @@ html.has-cur, html.has-cur a, html.has-cur button, html.has-cur input, html.has-
 
 /* Stickers overshoot when they pop in: keep that from widening the page */
 main { overflow-x: clip; }
+
+/* ---------- Burger: as tall as the name, three bars; small again when docked ---------- */
+.burger { top: var(--burger-top, var(--pad)); width: var(--burger-w, 48px); height: var(--burger-h, 48px); transition: width 0.4s var(--ease), height 0.4s var(--ease), top 0.4s var(--ease), background-color 0.5s ease, color 0.5s ease; }
+.burger__bars { --t: clamp(2px, calc(var(--burger-h, 48px) * 0.035), 4px); position: relative; width: 42%; height: 34%; }
+.burger__bars span { position: absolute; left: 0; right: 0; height: var(--t); background: currentColor; transition: transform 0.3s var(--ease), top 0.3s var(--ease), opacity 0.2s ease; }
+.burger__bars span:nth-child(1) { top: 0; }
+.burger__bars span:nth-child(2) { top: calc(50% - var(--t) / 2); }
+.burger__bars span:nth-child(3) { top: calc(100% - var(--t)); }
+.burger[aria-expanded='true'] .burger__bars span { top: calc(50% - var(--t) / 2); }
+.burger[aria-expanded='true'] .burger__bars span:first-child { transform: rotate(45deg); }
+.burger[aria-expanded='true'] .burger__bars span:nth-child(2) { opacity: 0; }
+.burger[aria-expanded='true'] .burger__bars span:last-child { transform: rotate(-45deg); }
+.wl.is-docked ~ .burger { top: 10px; width: 48px; height: 48px; }
+.wl.is-docked ~ .burger .burger__bars { --t: 2px; width: 20px; height: 12px; }
+@media (max-width: 760px) {
+  .wl.is-docked ~ .burger { top: 10px; width: 34px; height: 34px; }
+  .wl.is-docked ~ .burger .burger__bars { width: 16px; height: 10px; }
+}
