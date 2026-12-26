@@ -24,7 +24,7 @@ const TRIPS = [
   { cc: 'IS', when: '[Jahr]', place: '[Land, z. B. Island]', text: '[Ein Satz zur Reise]' },
   { cc: 'AT', when: '[Jahr]', place: '[Land, z. B. Österreich]', text: '[Ein Satz zur Reise]' },
   { cc: 'GR', when: '[Jahr]', place: '[Land, z. B. Griechenland]', text: '[Ein Satz zur Reise]' },
-  { cc: 'PT', when: '[Jahr]', place: '[Land, z. B. Portugal]', text: '[Ein Satz zur Reise]' },
+  { cc: 'IT', when: '[Jahr]', place: '[Land, z. B. Italien]', text: '[Ein Satz zur Reise]' },
 ];
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -58,9 +58,9 @@ function renderTrips() {
   $('[data-trips]').innerHTML = TRIPS.map(
     (t) => `
     <li class="trip" data-in>
+      <span class="timeline__when">${esc(t.when)}</span>
       <svg class="trip__shape" viewBox="0 0 100 100" aria-hidden="true"><path d="${outlines[t.cc] || ''}" /></svg>
-      <div>
-        <span class="timeline__when">${esc(t.when)}</span>
+      <div class="trip__body">
         <h2 class="timeline__role">${esc(t.place)}</h2>
         <p class="text">${esc(t.text)}</p>
       </div>
